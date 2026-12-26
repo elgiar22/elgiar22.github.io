@@ -6,7 +6,8 @@ const projects=[
  ["Crop Disease Detection System", "Computer vision", "Python · YOLOv8 · OpenCV · Streamlit", "Spotting signs of disease", "The project explores how a vision model can locate visible signs of crop disease in images.", "I prepared the dataset, trained and fine-tuned a YOLOv8 model, and evaluated its predictions.", "I built an interactive Streamlit interface for testing the model on images and viewing its predictions.", "أحمد جهّز البيانات ودرّب وقيّم نموذج YOLOv8 لاكتشاف علامات أمراض المحاصيل في الصور، وعمل واجهة لتجربة النموذج."],
  ["Educational Library System", "Web applications", "PHP · Laravel · MySQL · Blade", "Who can read, publish or manage a book?", "A library needs to distinguish browsing the catalogue from reading a file or publishing a new book.", "I built the catalogue, PDF uploads, search, filters and administration tools in Laravel. I separated author actions from administrator actions.", "Guests can browse titles. Registered readers have access to PDFs, authors can manage their own books, and administrators manage accounts and categories.", "مكتبة تعليمية لإدارة الكتب وملفات PDF، بصلاحيات مختلفة للزوار والقراء والمؤلفين والإدارة."],
  ["AI-Based Phishing URL Detection", "Security research", "Python · PyTorch · Neural networks", "Can the address itself flag a suspicious link?", "I explored what a classifier can learn from a URL string without opening the destination.", "I extracted structural and lexical features and compared two neural network training configurations on a held-out split.", "The experiment compares model behaviour on a labelled dataset. An individual prediction cannot establish whether a site is safe.", "تجربة بتقارن نموذجين لتصنيف الروابط من خصائص العنوان نفسه باستخدام بايثون وPyTorch."],
- ["Network Intrusion Detection", "Security research", "Python · TensorFlow · Keras", "Classifying patterns in recorded traffic", "A single score can hide which traffic categories a classifier confuses. I wanted to compare individual classes as well as overall performance.", "I worked with recorded CIC-IDS 2017 flows and compared two training runs of a multilayer perceptron using Adam and SGD.", "The offline experiment covers one benign category and fourteen attack categories. The confusion matrix shows where the classifier mixes them up.", "تجربة على بيانات حركة شبكة مسجلة، بتقارن أداء التدريب وبتحلل أخطاء التصنيف في ١٥ فئة."]
+ ["Network Intrusion Detection", "Security research", "Python · TensorFlow · Keras", "Classifying patterns in recorded traffic", "A single score can hide which traffic categories a classifier confuses. I wanted to compare individual classes as well as overall performance.", "I worked with recorded CIC-IDS 2017 flows and compared two training runs of a multilayer perceptron using Adam and SGD.", "The offline experiment covers one benign category and fourteen attack categories. The confusion matrix shows where the classifier mixes them up.", "تجربة على بيانات حركة شبكة مسجلة، بتقارن أداء التدريب وبتحلل أخطاء التصنيف في ١٥ فئة."],
+ ["Teacher Management Center", "Live platform", "PHP · Laravel · MySQL · REST APIs · Git · Linux", "Running a teaching operation from one system", "Teachers and their assistants need attendance, schedules, grades and payments in one place, along with a clear view of each student.", "I founded TMC and built it for two private teaching operations serving about 5,500–6,000 students. I handle requirements, design, development, testing, deployment and maintenance.", "It covers QR attendance, scheduling, grades, payments and progress reports.", "أحمد أسّس TMC وبناه لإدارة الحضور بالـQR والمواعيد والدرجات والمدفوعات ومتابعة الطلاب."]
 ]
 const summaries=[
  "Find relevant passages in Arabic documents and use them to answer questions.",
@@ -15,7 +16,8 @@ const summaries=[
  "A computer vision model locates signs of disease in crop images.",
  "A searchable PDF library with separate tools for readers, authors and administrators.",
  "Comparing two neural network configurations using features extracted from URL text.",
- "An offline comparison of how two training methods classify recorded network traffic."
+ "An offline comparison of how two training methods classify recorded network traffic.",
+ "A live system for QR attendance, scheduling, grades, payments and student progress."
 ]
 const titles=[
  "Arabic<em>RAG Studio</em>",
@@ -24,7 +26,8 @@ const titles=[
  "Crop Disease<em>Detection System</em>",
  "Educational<em>Library System</em>",
  "AI-Based Phishing<em>URL Detection</em>",
- "Network Intrusion<em>Detection</em>"
+ "Network Intrusion<em>Detection</em>",
+ "Teacher<em>Management Center</em>"
 ]
 const flows=[
  [["Search", "BM25 looks for matching terms while FAISS retrieves passages with similar meanings."], ["Combine", "Reciprocal rank fusion combines both lists. The top five passages go to Qwen with the question."], ["Answer", "The model receives the selected context alongside the original question and generates a response."]],
@@ -33,7 +36,8 @@ const flows=[
  [["Prepare", "Labeled examples are prepared for training and evaluation."], ["Train", "A YOLOv8 model learns to localise visible signs of crop disease. Its predictions are evaluated and the model is fine-tuned."], ["Inspect", "The Streamlit interface accepts an image and displays the model’s predictions."]],
  [["Discover", "Browse by category or search for a title."], ["Read", "Reader permissions determine access to the PDF."], ["Publish", "Authors manage their own uploads and administrators handle author requests."]],
  [["Prepare", "Start with labelled URL strings."], ["Represent", "Convert text and structural characteristics into numerical features."], ["Evaluate", "Compare the two classifiers on held-out examples."]],
- [["Prepare", "Preprocess labelled network traffic from CIC-IDS 2017."], ["Compare", "Train with Adam and SGD on the same classification task."], ["Evaluate", "Review per-class performance using the confusion matrix."]]
+ [["Prepare", "Preprocess labelled network traffic from CIC-IDS 2017."], ["Compare", "Train with Adam and SGD on the same classification task."], ["Evaluate", "Review per-class performance using the confusion matrix."]],
+ [["Check in", "Assistants scan a student’s QR code to record attendance."], ["Record", "Schedules, grades and payments are kept in the same system."], ["Follow up", "Reports bring those records together so teachers can follow each student’s progress."]]
 ]
 const marks=[
  ["Retrieval", "Answer"],
@@ -42,7 +46,8 @@ const marks=[
  ["Detection", "Results"],
  ["Book catalogue", "Reader access"],
  ["URL features", "Classification"],
- ["Network flows", "Evaluation"]
+ ["Network flows", "Evaluation"],
+ ["QR check-in", "Student progress"]
 ]
 const ids=[
  "arabic-rag",
@@ -51,7 +56,8 @@ const ids=[
  "crop-detection",
  "library",
  "phishing",
- "network-security"
+ "network-security",
+ "tmc"
 ]
 const repos=[
  "arabic-rag-studio",
@@ -60,7 +66,8 @@ const repos=[
  "crop-disease-detection",
  "educational-library",
  "phishing-url-detection",
- "network-intrusion-detection"
+ "network-intrusion-detection",
+ ""
 ]
 const roles=[
  "Team contributor",
@@ -69,7 +76,8 @@ const roles=[
  "Model development",
  "Developer",
  "ML research",
- "ML research"
+ "ML research",
+ "Founder & Software Engineer"
 ]
 const categories=[
  "AI",
@@ -78,7 +86,8 @@ const categories=[
  "AI",
  "Software",
  "Security",
- "Security"
+ "Security",
+ "Software"
 ]
 const insight=[
  "In a team evaluation of 200 questions over 3,500 passages, hybrid search returned the target passage in the top five for 78.5% of questions. Dense search alone reached 36.5%. This measures retrieval, not the accuracy of generated answers.",
@@ -87,9 +96,14 @@ const insight=[
  "The command line and Streamlit interface support image inference. Running a trained model requires its weights and an input image.",
  "A guest can discover a book without receiving the same file permissions as a signed-in reader.",
  "The project treats the dataset’s “bad” label as the positive class. A new dataset needs the same label convention before its results can be compared.",
- "The repository includes the experiment code. Reproducing the runs requires the CIC-IDS 2017 data separately."
+ "The repository includes the experiment code. Reproducing the runs requires the CIC-IDS 2017 data separately.",
+ "Teachers and assistants use TMC in daily work. Role-based access separates what each person can do, and database transactions help keep related records consistent."
 ]
-const featured=[1,0,2], artCells=[2,1,3,5,6,7,8], sceneIds=[1,2,3,5,6,7,8]
+const results={
+ 5:{head:["Test metric","LR 0.001","LR 0.01"],rows:[["F1","0.880","0.868"],["Precision","0.882","0.940"],["Recall","0.879","0.806"],["ROC-AUC","0.972","0.967"]],note:"The lower learning rate caught more phishing links. The higher one raised fewer false alarms. These figures come from one random split, so performance on new domains is untested."},
+ 6:{head:["Test metric","Adam","SGD"],rows:[["Accuracy","95.1%","93.2%"],["Weighted F1","0.961","0.946"]],note:"Adam scored higher overall, but its macro F1 is about 0.55. Common traffic is classified well, while several rare attack types are not."}
+}
+const featured=[7,1,0], artCells=[2,1,3,5,6,7,8,0], sceneIds=[1,2,3,5,6,7,8,0]
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 let selected=featured[0],detail=-1,progress=0,mobile=false,dirty=true
 const stage=$('#stage'),project=$('#case'),ui=$('#workUI'),face=$('#face')
@@ -107,7 +121,7 @@ function openProject(i){navigate('#project/'+ids[i])}
 featured.forEach((i,j)=>{
  let e=document.createElement('button');e.className='node';e.innerHTML='<span>'+projects[i][0]+'</span>';e.style.setProperty('--c',['#12ceff','#b857ff','#d3deff'][j]);e.onpointerenter=()=>showWork(i);e.onfocus=()=>showWork(i);e.onclick=()=>openProject(i);$('#nodes').append(e)
 })
-const order=projects.map((_,i)=>i)
+const order=[7,0,1,2,3,4,5,6]
 const external=i=>repos[i]?'<a class="repo" href="https://github.com/elgiar22/'+repos[i]+'" target="_blank" rel="noopener" aria-label="View '+projects[i][0]+' on GitHub">GitHub</a>':''
 const imageFor=i=>{let n=artCells[i];return '<div class="artwork" aria-hidden="true"><div style="background-position:'+(n%3)*50+'% '+Math.floor(n/3)*50+'%"></div></div>'}
 const chips=['All','AI','Software','IoT','Security']
@@ -126,15 +140,27 @@ for(const i of order){
  $('#works').append(card)
 }
 filter('All')
+function resultsFor(i){
+ const r=results[i];if(!r)return ''
+ return '<div class="results"><h4>Results</h4><table><thead><tr>'+r.head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+r.rows.map(([k,...v])=>'<tr><th scope="row">'+k+'</th>'+v.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table><p>'+r.note+'</p></div>'
+}
 function renderStudy(i){
  const p=projects[i]
- $('#study').innerHTML='<div class="studyLead">'+imageFor(i)+'<div><div class="medium">'+roles[i]+'</div><h3>'+p[3]+'</h3><p>'+p[4]+'</p><p>'+p[5]+'</p>'+external(i)+'</div></div><h3>How it works</h3><div class="phases">'+flows[i].map(([k,v])=>'<div><h4>'+k+'</h4><p>'+v+'</p></div>').join('')+'</div><div class="takeaway"><h4>In practice</h4><p>'+insight[i]+'</p></div><div class="socials"><a class="cta" href="#projects">All projects</a><a class="ghost" href="#contact">Discuss a project</a></div>'
+ $('#study').innerHTML='<div class="studyLead">'+imageFor(i)+'<div><div class="medium">'+roles[i]+'</div><h3>'+p[3]+'</h3><p>'+p[4]+'</p><p>'+p[5]+'</p>'+external(i)+'</div></div><h3>How it works</h3><div class="phases">'+flows[i].map(([k,v])=>'<div><h4>'+k+'</h4><p>'+v+'</p></div>').join('')+'</div><div class="takeaway"><h4>In practice</h4><p>'+insight[i]+'</p></div>'+resultsFor(i)+'<div class="socials"><a class="cta" href="#projects">All projects</a><a class="ghost" href="#contact">Discuss a project</a></div>'
+}
+function brief(){
+ const g=$('#goal')
+ if(!g.value.trim()){$('#notice').textContent='Add a few words about the project first.';g.focus();return ''}
+ return 'Hi Ahmed, I’d like to discuss '+$('#kind').value+'.\n\n'+g.value.trim()
+}
+$('#mail').onclick=()=>{
+ const msg=brief();if(!msg)return
+ location.href='mailto:ahmedwaelgiar@gmail.com?subject='+encodeURIComponent('Project: '+$('#kind').value)+'&body='+encodeURIComponent(msg)
+ $('#notice').textContent='If your email app didn’t open, use Copy brief instead.'
 }
 $('#copy').onclick=async()=>{
- const g=$('#goal'),n=$('#notice')
- if(!g.value.trim()){n.textContent='Add a few words about the project first.';g.focus();return}
- const msg='Hi Ahmed, I’d like to discuss '+$('#kind').value+'.\n\n'+g.value.trim()
- try{await navigator.clipboard.writeText(msg);n.textContent='Copied. Paste it into a message on LinkedIn or Facebook.'}
+ const n=$('#notice'),msg=brief();if(!msg)return
+ try{await navigator.clipboard.writeText(msg);n.textContent='Copied. Paste it into an email, LinkedIn or Facebook message.'}
  catch{const t=document.createElement('textarea');t.readOnly=true;t.value=msg;n.replaceChildren('Copy the draft below.',t);t.focus();t.select()}
 }
 $('#goal').oninput=$('#kind').onchange=()=>$('#notice').textContent='Nothing is sent automatically.'
@@ -164,7 +190,7 @@ const competencies=[
  ['IoT & embedded systems','ESP32 · Arduino · PlatformIO · Sensor integration · IoT monitoring',2]
 ]
 $('#skillsPanel').innerHTML=competencies.map(([title,tags,id])=>{
- const [url,label]=id===-1?['#training','Security Meter Academy']:id===-2?['#ventures','Teacher Management Center']:['#project/'+ids[id],projects[id][0]]
+ const [url,label]=id===-1?['#training','Security Meter Academy']:id===-2?['#project/tmc','Teacher Management Center']:['#project/'+ids[id],projects[id][0]]
  return '<article><h3>'+title+'</h3><p>'+tags+'</p><a href="'+url+'">'+label+'</a></article>'
 }).join('')
 function showArea(hash){
@@ -181,7 +207,6 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('header'))toggl
 function route(animate=false){
  toggleMenu(false)
  let hash=location.hash||'#home'
- if(hash==='#project/tmc')hash='#ventures'
  let i=hash.startsWith('#project/')?ids.indexOf(hash.slice(9)):-1
  const wasOpen=detail!==-1
  if(i>=0&&!wasOpen){
@@ -205,7 +230,7 @@ function scrollState(){
  progress=reduced.matches?(t>.48?1:0):smooth(t)
  const op=1-smooth(t*2.6),work=smooth((t-.56)/.36)
  $$('.intro,#role,#scroll').forEach(e=>e.style.opacity=op)
- $('#scroll').inert=t>.45;ui.style.opacity=work;ui.inert=work<.48
+ $('#scroll').inert=$('.intro').inert=t>.3;ui.style.opacity=work;ui.inert=work<.48
  face.style.opacity=1-smooth(t*1.65)
  $("#depth").style.opacity=smooth(t*1.42)
  const active=detail>=0?'#work':scrollY>$('#contact').offsetTop-H*.45?'#contact':scrollY>$('#services').offsetTop-H*.45?'#services':scrollY>$('#about').offsetTop-H*.45?'#about':scrollY>$('#experience').offsetTop-H*.45?'#experience':scrollY>$('#ventures').offsetTop-H*.45?'#ventures':scrollY>$('#projects').offsetTop-H*.45?'#projects':t>.54?'#work':'#home'
@@ -251,10 +276,10 @@ function answer(q){
   say(choose('دي السيرة الذاتية لأحمد بصيغة PDF.','Here’s Ahmed’s two-page CV.'))
   const link=document.createElement('a');link.href='Ahmed_Wael_El-Giar_CV.pdf';link.download='';link.textContent=choose('تحميل السيرة الذاتية','Download CV');chat.append(link)
  }
- else if(/tmc|matboo|ventures?|founder|entrepreneur|students?|teacher|attendance|مدرس|طلاب|حضور|مطبوع|رياده/.test(s))tell('#ventures',choose('أحمد أسّس TMC لإدارة شغل المدرسين، وبيطوّر Matboo3 لخدمات الطباعة. المنصة لسه في مرحلة ما قبل الإطلاق.','Ahmed founded TMC for two teaching operations serving about 5,500–6,000 students. Matboo3, his printing marketplace, is in development.'),choose('ريادة الأعمال','ventures'))
+ else if(/tmc|matboo|ventures?|founder|entrepreneur|students?|teacher|attendance|مدرس|طلاب|حضور|مطبوع|رياده/.test(s))tell('#ventures',choose('أحمد أسّس TMC لإدارة شغل المدرسين، وبيطوّر Matboo3 لخدمات الطباعة، وده لسه في مرحلة ما قبل الإطلاق.','Ahmed founded TMC for two teaching operations serving about 5,500–6,000 students. Matboo3, his printing marketplace, is in development.'),choose('ريادة الأعمال','ventures')),jumpTo('#project/tmc','TMC')
  else if(/ieee|icpc|mentor|workshop|قياد|تدريس|ورش/.test(s))tell('#experience',choose('أحمد بيقدم ورش أمن سيبراني في IEEE BUA، وكان Webmaster هناك وMentor في ICPC BUA.','Ahmed teaches cybersecurity workshops at IEEE BUA. He also served as webmaster and mentored students at ICPC BUA.'),choose('الخبرات','experience'))
- else if(/price|cost|\brate\b|budget|سعر|تكلف|بكام|اسعار|فلوس|مده/.test(s))tell(17,choose('مفيش تسعير أو مدة ثابتة في البورتفوليو. ابعت تفاصيل المطلوب لأحمد على لينكدإن.','The portfolio has no fixed rates or delivery times. Share your scope with Ahmed on LinkedIn.'),choose('التواصل','contact'))
- else if(/contact|reach|facebook|فيس|linkedin|github|hire|اتواصل|تواصل|اكلم|لينكد|جي[تث] ?هاب|ايميل/.test(s))tell(17,choose('تقدر تبعت لأحمد على Facebook أو LinkedIn وتشوف شغله على GitHub.','Message Ahmed on Facebook or LinkedIn, or explore his work on GitHub.'),choose('التواصل','contact'))
+ else if(/price|cost|\brate\b|budget|سعر|تكلف|بكام|اسعار|فلوس|مده/.test(s))tell(17,choose('مفيش تسعير أو مدة ثابتة في البورتفوليو. ابعت تفاصيل المطلوب لأحمد بالإيميل أو على لينكدإن.','The portfolio has no fixed rates or delivery times. Share your scope with Ahmed by email or on LinkedIn.'),choose('التواصل','contact'))
+ else if(/contact|reach|e ?mail|facebook|فيس|linkedin|github|hire|اتواصل|تواصل|اكلم|لينكد|جي[تث] ?هاب|ايميل/.test(s))tell(17,choose('تقدر تبعت لأحمد إيميل أو رسالة على Facebook أو LinkedIn وتشوف شغله على GitHub.','Email Ahmed, message him on Facebook or LinkedIn, or explore his work on GitHub.'),choose('التواصل','contact'))
  else if(matches.length>1)list(matches)
  else if(matches.length){let i=matches[0],p=projects[i];tell('#project/'+ids[i],ar?p[7]+'\n'+p[2]:p[5]+' '+p[6]+' '+p[2],p[0])}
  else if(/ai\b|machine learning|ذكاء|الذكاء|ذكاء اصطناعي|تعلم الي/.test(s))list([0,1,3])
@@ -264,7 +289,7 @@ function answer(q){
  else if(/skills|مهار/.test(s))tell(25,choose('مهارات أحمد تشمل الذكاء الاصطناعي والبرمجة الخلفية وأمن التطبيقات وإنترنت الأشياء. هتلاقي مثال لكل مجال.','Ahmed works with AI agents, retrieval, backend systems, security, vision and IoT. Each skill links to a relevant example.'),choose('المهارات','skills'))
  else if(/experience|internship|خبر/.test(s))tell(4,choose('أحمد أسّس TMC واتدرّب في Huma-volve وSecurity Meter Academy. تقدر تشوف تفاصيل الخبرة والأدوات في قسم الخبرات.','Ahmed completed internships at Huma-volve and Security Meter Academy. He teaches cybersecurity workshops at IEEE BUA and mentored students at ICPC BUA.'),choose('الخبرات','experience'))
  else if(/about|who|profile|education|احمد|مين|جامع|دراس/.test(s))tell(3,choose('أحمد الجيار مهندس برمجيات ومطوّر ذكاء اصطناعي ومختبر اختراق. بيدرس الذكاء الاصطناعي وإدارة البيانات في جامعة بدر بأسيوط، وأسّس TMC.','Ahmed El-Giar is a software engineer, AI developer, penetration tester and founder of TMC. He studies AI and Data Management at Badr University in Assiut.'),choose('الملف الشخصي','profile'))
- else if(/project|index|work|book|مشاريع|مشروع|فهرس|شغل|اعمال/.test(s))tell(1,choose('هتلاقي السبعة مشاريع في معرض المشاريع. اختار اسم المشروع لفتح تفاصيله.','Browse seven projects and filter by field in the project gallery.'),choose('المشاريع','projects'))
+ else if(/project|index|work|book|مشاريع|مشروع|فهرس|شغل|اعمال/.test(s))tell(1,choose('هتلاقي التمن مشاريع في معرض المشاريع. اختار اسم المشروع لفتح تفاصيله.','Browse eight projects and filter by field in the project gallery.'),choose('المشاريع','projects'))
  else {say(choose('مش لاقي إجابة واضحة في البورتفوليو. جرّب اسم مشروع أو اسأل عن الخدمات أو التواصل.','I couldn’t match that to this portfolio. Try a project name, services or contact details.'));jumpTo(1,choose('المشاريع','projects'))}
 }
 function submit(q){if(!q.trim())return;say(q.trim(),'mine');input.value='';answer(q);chat.scrollTop=chat.scrollHeight}
