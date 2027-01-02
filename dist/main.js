@@ -246,24 +246,47 @@ function loadPortrait(){
  portraitImage.src=portraitImage.dataset.src
  face.classList.add('loaded')
 }
-let lastProgress=-1,lastSection
+const introLayers=$$('.intro,#role,#scroll'),intro=$('.intro'),scrollLink=$('#scroll'),depth=$('#depth')
+const navLinks=$$('nav a'),sections=['contact','services','about','experience','ventures','projects'].map(id=>$('#'+id))
+let lastProgress=-1,lastSection,scrollFrame=0,lastUpdate=0
+function queueScroll(){
+ if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScroll)
+}
 function scrollState(){
- const H=stage.offsetHeight,t=clamp(scrollY/H)
- if(detail<0&&scrollY<H*1.5)loadPortrait()
- const active=detail>=0?'#work':scrollY>$('#contact').offsetTop-H*.45?'#contact':scrollY>$('#services').offsetTop-H*.45?'#services':scrollY>$('#about').offsetTop-H*.45?'#about':scrollY>$('#experience').offsetTop-H*.45?'#experience':scrollY>$('#ventures').offsetTop-H*.45?'#ventures':scrollY>$('#projects').offsetTop-H*.45?'#projects':t>.54?'#work':'#home'
+ if(scrollFrame)cancelAnimationFrame(scrollFrame)
+ scrollFrame=0
+ updateScroll(performance.now(),true)
+}
+function updateScroll(now,snap=false){
+ scrollFrame=0
+ const y=scrollY,H=stage.offsetHeight,target=clamp(y/H)
+ // Only the visual transition eases. Scrolling, focus and anchor navigation stay native.
+ let t=target
+ if(!snap&&!reduced.matches&&lastProgress>=0&&y<1.15*H&&Math.abs(target-lastProgress)<.55){
+  const dt=Math.min(32,Math.max(1,now-lastUpdate))
+  t=lastProgress+(target-lastProgress)*(1-Math.exp(-dt/38))
+  if(Math.abs(target-t)<.001)t=target
+  else queueScroll()
+ }
+ lastUpdate=now
+ const section=detail<0&&y>=H?sections.find(el=>y>el.offsetTop-H*.45):null
+ const active=detail>=0?'#work':section?'#'+section.id:t>.54?'#work':'#home'
+ if(detail<0&&y<H*1.5)loadPortrait()
  if(active!==lastSection){
   lastSection=active
-  document.body.classList.toggle('reading',active!=='#home'&&active!=='#work'||detail>=0)
-  $$('nav a').forEach(a=>a.classList.toggle('active',a.hash===active))
+  document.body.classList.toggle('reading',!!section||detail>=0)
+  navLinks.forEach(a=>a.classList.toggle('active',a.hash===active))
  }
  if(lastProgress===t)return
  lastProgress=t
  progress=reduced.matches?(t>.48?1:0):smooth(t)
  const op=1-smooth(t*2.6),work=smooth((t-.56)/.36)
- $$('.intro,#role,#scroll').forEach(e=>e.style.opacity=op)
- $('#scroll').inert=$('.intro').inert=t>.3;ui.style.opacity=work;ui.inert=work<.48
+ for(const el of introLayers)el.style.opacity=op
+ if(intro.inert!==(t>.3))scrollLink.inert=intro.inert=t>.3
+ ui.style.opacity=work
+ if(ui.inert!==(work<.48))ui.inert=work<.48
  face.style.opacity=1-smooth(t*1.65)
- $("#depth").style.opacity=smooth(t*1.42)
+ depth.style.opacity=smooth(t*1.42)
  requestPaint()
 }
 function layout(){
@@ -275,7 +298,7 @@ function place(e,p){e.style.left=p[0]*100+'%';e.style.top=p[1]*100+'%'}
 function centres(){return mobile?[[.39,.32],[.797,.21],[.67,.42]]:[[.58,.52],[.83,.28],[.77,.765]]}
 function cubes(){return mobile?[[.62,.402],[.42,.312],[.65,.24],[.89,.207]]:[[.705,.64],[.628,.447],[.767,.292],[.931,.267]]}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&!e.ctrlKey&&!e.metaKey){e.preventDefault();navigate(a.hash)}})
-window.addEventListener('scroll',scrollState,{passive:true})
+window.addEventListener('scroll',queueScroll,{passive:true})
 window.addEventListener('resize',()=>{layout();lastProgress=-1;scrollState()})
 window.addEventListener('popstate',()=>{modals.forEach(d=>d.close());route(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&detail>=0&&!document.querySelector('dialog[open]'))navigate('#work')})
