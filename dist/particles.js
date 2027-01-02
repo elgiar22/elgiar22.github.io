@@ -8,7 +8,7 @@ function sample(){
  const c=scan.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0,836,470)
  const d=c.getImageData(0,0,836,470).data
  source=[]
- for(let j=0;j<120000;j++){
+ for(let j=0;j<(mobile?50000:100000);j++){
   const u=rand()*.7+.302,v=rand()*.84
   if(v<.18&&u>.73||v<.26&&u>.76&&u<.829)continue
   const i=4*(Math.floor(v*470)*836+Math.floor(u*836))
@@ -18,26 +18,66 @@ function sample(){
    source.push([u,v,brightness,tone])
   }
  }
- fit()
+ needsFit=true;requestPaint()
 }
 function fit(){
- layout();W=stage.offsetWidth;H=stage.offsetHeight;dpr=Math.min(devicePixelRatio,1.6)
- for(const el of [main,scene]){el.width=W*dpr;el.height=H*dpr;el.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
+ W=stage.offsetWidth;H=stage.offsetHeight;dpr=Math.min(devicePixelRatio,1.6)
+
  const box=face.getBoundingClientRect();rect={x:box.left,y:box.top-stage.getBoundingClientRect().top,w:box.width,h:box.height}
- N=mobile?8700:17300
+ N=mobile?6000:13000
  points=Array.from({length:N},(_,j)=>{
  const [u,v,b,tone]=source.length?source[j%source.length]:[.5,.4,0]
  let a=rand()*tau, z=(rand()-.5)*W*.44, radius=rand()**2
  return {x:rect.x+u*rect.w,y:rect.y+v*rect.h,tone,b:b,a,z,r:radius,f:rand(),s:rand(),q:rand(),j}
  })
- dirty=true;scrollState()
+ needsFit=false
 }
-if(img.complete&&img.naturalWidth)sample();else{fit();img.addEventListener('load',sample)}
-window.addEventListener('resize',fit)
-window.addEventListener('pointermove',e=>{mouse=[e.clientX,e.clientY];dirty=true},{passive:true})
+let raf=0,needsFit=true,stageVisible=false,caseVisible=false
+function visible(){
+ return !document.hidden&&(detail>=0?caseVisible:stageVisible)
+}
+function wake(){
+ if(!visible()){
+  if(raf)cancelAnimationFrame(raf)
+  raf=0
+  return
+ }
+ if(!raf)raf=requestAnimationFrame(frame)
+}
+requestPaint=wake
+if('IntersectionObserver' in window){
+ // Watch the canvases themselves so a scrolled case study also goes idle.
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(entry.target===main)stageVisible=entry.intersectionRatio>0
+   else caseVisible=entry.intersectionRatio>0
+  }
+  wake()
+ },{threshold:[0,0.001]})
+ observer.observe(main)
+ observer.observe(scene)
+}else{
+ const updateVisibility=()=>{
+  stageVisible=scrollY<stage.offsetHeight*2
+  caseVisible=project.scrollTop<stage.offsetHeight
+  wake()
+ }
+ window.addEventListener('scroll',updateVisibility,{passive:true})
+ project.addEventListener('scroll',updateVisibility,{passive:true})
+ window.addEventListener('resize',updateVisibility)
+ updateVisibility()
+}
+document.addEventListener('visibilitychange',wake)
+if(img.complete&&img.naturalWidth)sample()
+else img.addEventListener('load',sample,{once:true})
+window.addEventListener('resize',()=>{needsFit=true;wake()})
+window.addEventListener('pointermove',e=>{
+ if(!visible()||reduced.matches)return
+ mouse=[e.clientX,e.clientY]
+},{passive:true})
 document.addEventListener('pointerleave',()=>mouse=[-1e3,-1e3])
 window.addEventListener('pointerup',e=>{if(e.pointerType==='touch')mouse=[-1e3,-1e3]})
-reduced.onchange=()=>{scrollState();dirty=true}
+reduced.onchange=()=>{lastProgress=-1;scrollState()}
 function glow(c,x,y,r,col,opacity){
  const g=c.createRadialGradient(x,y,0,x,y,r)
  g.addColorStop(0,col);g.addColorStop(1,col+'00')
@@ -171,14 +211,23 @@ function exhibit(c,i){
  }
 }
 function frame(now){
- requestAnimationFrame(frame)
- if(document.hidden||(!dirty&&(reduced.matches||now-last<(mobile?42:31)||detail<0&&scrollY>H*2)))return
+ raf=0
+ if(!visible())return
+ if(!reduced.matches){
+  raf=requestAnimationFrame(frame)
+  if(!needsFit&&mode===detail&&now-last<(mobile?40:30))return
+ }
+ if(needsFit)fit()
  if(mode!==detail){mode=detail;epoch=now}
  last=now;t=reduced.matches?0:(now-epoch)/1000
- const c=(detail>=0?scene:main).getContext('2d')
+ const canvas=detail>=0?scene:main
+ const width=Math.round(W*dpr),height=Math.round(H*dpr)
+ if(canvas.width!==width||canvas.height!==height){
+  canvas.width=width;canvas.height=height
+ }
+ const c=canvas.getContext('2d')
+ c.setTransform(dpr,0,0,dpr,0,0)
  c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter'
  if(detail>=0)exhibit(c,sceneIds[detail]);else if(source.length||progress===1)home(c,progress)
- dirty=false
 }
-requestAnimationFrame(frame)
 })()

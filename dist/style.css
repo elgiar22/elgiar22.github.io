@@ -1,6 +1,6 @@
-@font-face{font-family:dm;src:url(sans.ttf)}
-@font-face{font-family:inter;src:url(bold.ttf);font-weight:700}
-@font-face{font-family:cg;src:url(italic.ttf);font-style:italic}
+@font-face{font-family:dm;src:url(sans.woff2) format('woff2');font-display:swap}
+@font-face{font-family:inter;src:url(bold.woff2) format('woff2');font-display:swap;font-weight:700}
+@font-face{font-family:cg;src:url(italic.woff2) format('woff2');font-display:swap;font-style:italic}
 :root{--x:3.7vw;--base:clamp(15px,1.5vw,24px);--bottom:clamp(25px,5.5svh,65px);color-scheme:dark;background:#041746;color:#fafafa;font:16px dm,Arial,sans-serif}
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
@@ -21,8 +21,8 @@ nav a:hover:after,nav .active:after{transform:scaleX(1)}
 #work{position:absolute;top:100svh;pointer-events:none}
 #stage,#case{height:100svh;position:sticky;top:0;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 88% 52%,#251078 0%,transparent 46%),radial-gradient(ellipse at 41% 41%,#0050a8 0%,transparent 48%),linear-gradient(123deg,#031647,#04235d 55%,#0c104a)}
 #face{position:absolute;width:clamp(100vw,171svh,110vw);left:50.8%;top:49%;transform:translate(-50%,-50%);pointer-events:none;mask-image:linear-gradient(0deg,transparent 11.8%,#000 21%,#000 92%,transparent 100%)}
-#face img{display:block;width:100%;height:auto}
-#face:before{content:"";position:absolute;inset:0;background:url(mind.webp) center / 100% 100%;mask-image:linear-gradient(0deg,transparent 12%,#000 19%,#000 31%,transparent 38%),linear-gradient(90deg,transparent 10%,#000 25%,#000 30%,transparent 31.7%);mask-composite:intersect}
+#face img[data-src]:not([src]){visibility:hidden}#face img{display:block;width:100%;height:auto}
+#face.loaded:before{content:"";position:absolute;inset:0;background:url(mind.webp) center / 100% 100%;mask-image:linear-gradient(0deg,transparent 12%,#000 19%,#000 31%,transparent 38%),linear-gradient(90deg,transparent 10%,#000 25%,#000 30%,transparent 31.7%);mask-composite:intersect}
 #depth{position:absolute;inset:0;background:radial-gradient(ellipse at 78% 29%,#2b146c99,transparent 49%),radial-gradient(ellipse at 56% 56%,#063c82 0%,transparent 48%),linear-gradient(180deg,#061640 0%,#05194d 55%,#051845 100%);opacity:0}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .copy{position:absolute;left:var(--x);top:48%;transform:translateY(-50%)}

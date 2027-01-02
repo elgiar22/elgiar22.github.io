@@ -105,13 +105,14 @@ const results={
 }
 const featured=[7,1,0], artCells=[2,1,3,5,6,7,8,0], sceneIds=[1,2,3,5,6,7,8,0]
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
-let selected=featured[0],detail=-1,progress=0,mobile=false,dirty=true
+let selected=featured[0],detail=-1,progress=0,mobile=false
+let requestPaint=()=>{}
 const stage=$('#stage'),project=$('#case'),ui=$('#workUI'),face=$('#face')
 const clamp=t=>Math.min(1,Math.max(0,t)),smooth=t=>clamp(t)**2*(3-2*clamp(t))
 function showWork(i){
  selected=i;$('#short').textContent=summaries[i]
  $$('.node').forEach((n,j)=>n.classList.toggle('on',featured[j]===i))
- dirty=true
+ requestPaint()
 }
 function navigate(hash){
  if(location.hash!==hash)history.pushState(null,'',hash)
@@ -140,6 +141,20 @@ for(const i of order){
  $('#works').append(card)
 }
 filter('All')
+// The gallery and venture thumbnail share one sprite. Fetch it only when needed.
+function loadArtwork(){
+ document.body.classList.add('art-ready')
+}
+if('IntersectionObserver' in window){
+ const artObserver=new IntersectionObserver(entries=>{
+  if(entries.some(e=>e.isIntersecting)){
+   loadArtwork()
+   artObserver.disconnect()
+  }
+ },{rootMargin:'400px 0px'})
+ for(const section of $$('#works,.ventureArt'))artObserver.observe(section)
+}else loadArtwork()
+
 function resultsFor(i){
  const r=results[i];if(!r)return ''
  return '<div class="results"><h4>Results</h4><table><thead><tr>'+r.head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+r.rows.map(([k,...v])=>'<tr><th scope="row">'+k+'</th>'+v.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table><p>'+r.note+'</p></div>'
@@ -215,7 +230,7 @@ function route(animate=false){
  }
  detail=i;project.hidden=i<0;document.body.classList.toggle('showing',i>=0);$('main').inert=i>=0
  if(i>=0){
- setCase(i);if(featured.includes(i))showWork(i)
+ loadArtwork();setCase(i);if(featured.includes(i))showWork(i)
  if(!reduced.matches&&animate)project.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'scale(1)'}],{duration:620,easing:'cubic-bezier(.16,.68,.23,1)'})
  $('#back').focus({preventScroll:true})
  }else{
@@ -223,19 +238,33 @@ function route(animate=false){
  const dest=['#home','#work','#contact','#about','#projects','#ventures','#experience','#services'].includes(hash)?$(hash):$('#home')
  window.scrollTo({top:wasOpen&&lastCard&&hash==='#projects'?oldY:dest.getBoundingClientRect().top+scrollY,behavior:animate&&!reduced.matches&&!wasOpen?'smooth':'instant'})
  }
- layout();scrollState();dirty=true
+ layout();lastProgress=-1;lastSection=null;scrollState()
 }
+const portraitImage=face.querySelector('img')
+function loadPortrait(){
+ if(portraitImage.hasAttribute('src'))return
+ portraitImage.src=portraitImage.dataset.src
+ face.classList.add('loaded')
+}
+let lastProgress=-1,lastSection
 function scrollState(){
  const H=stage.offsetHeight,t=clamp(scrollY/H)
+ if(detail<0&&scrollY<H*1.5)loadPortrait()
+ const active=detail>=0?'#work':scrollY>$('#contact').offsetTop-H*.45?'#contact':scrollY>$('#services').offsetTop-H*.45?'#services':scrollY>$('#about').offsetTop-H*.45?'#about':scrollY>$('#experience').offsetTop-H*.45?'#experience':scrollY>$('#ventures').offsetTop-H*.45?'#ventures':scrollY>$('#projects').offsetTop-H*.45?'#projects':t>.54?'#work':'#home'
+ if(active!==lastSection){
+  lastSection=active
+  document.body.classList.toggle('reading',active!=='#home'&&active!=='#work'||detail>=0)
+  $$('nav a').forEach(a=>a.classList.toggle('active',a.hash===active))
+ }
+ if(lastProgress===t)return
+ lastProgress=t
  progress=reduced.matches?(t>.48?1:0):smooth(t)
  const op=1-smooth(t*2.6),work=smooth((t-.56)/.36)
  $$('.intro,#role,#scroll').forEach(e=>e.style.opacity=op)
  $('#scroll').inert=$('.intro').inert=t>.3;ui.style.opacity=work;ui.inert=work<.48
  face.style.opacity=1-smooth(t*1.65)
  $("#depth").style.opacity=smooth(t*1.42)
- const active=detail>=0?'#work':scrollY>$('#contact').offsetTop-H*.45?'#contact':scrollY>$('#services').offsetTop-H*.45?'#services':scrollY>$('#about').offsetTop-H*.45?'#about':scrollY>$('#experience').offsetTop-H*.45?'#experience':scrollY>$('#ventures').offsetTop-H*.45?'#ventures':scrollY>$('#projects').offsetTop-H*.45?'#projects':t>.54?'#work':'#home'
- document.body.classList.toggle('reading',active!=='#home'&&active!=='#work'||detail>=0)
- $$('nav a').forEach(a=>a.classList.toggle('active',a.hash===active));dirty=true
+ requestPaint()
 }
 function layout(){
  mobile=(innerWidth<=760||innerWidth/innerHeight<=.834)&&!(innerHeight<=560&&innerWidth>innerHeight)
@@ -247,6 +276,7 @@ function centres(){return mobile?[[.39,.32],[.797,.21],[.67,.42]]:[[.58,.52],[.8
 function cubes(){return mobile?[[.62,.402],[.42,.312],[.65,.24],[.89,.207]]:[[.705,.64],[.628,.447],[.767,.292],[.931,.267]]}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&!e.ctrlKey&&!e.metaKey){e.preventDefault();navigate(a.hash)}})
 window.addEventListener('scroll',scrollState,{passive:true})
+window.addEventListener('resize',()=>{layout();lastProgress=-1;scrollState()})
 window.addEventListener('popstate',()=>{modals.forEach(d=>d.close());route(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&detail>=0&&!document.querySelector('dialog[open]'))navigate('#work')})
 history.scrollRestoration='manual'
@@ -276,6 +306,7 @@ function answer(q){
   say(choose('دي السيرة الذاتية لأحمد بصيغة PDF.','Here’s Ahmed’s two-page CV.'))
   const link=document.createElement('a');link.href='Ahmed_Wael_El-Giar_CV.pdf';link.download='';link.textContent=choose('تحميل السيرة الذاتية','Download CV');chat.append(link)
  }
+ else if(/ml ?ops|ام ال اوبس|current (role|job)|where does .*work|بيشتغل فين/.test(s))tell(4,choose('أحمد شغال مهندس برمجيات في MLOps MENA.','Ahmed is a Software Engineer at MLOps MENA.'),choose('الخبرات','experience'))
  else if(/tmc|matboo|ventures?|founder|entrepreneur|students?|teacher|attendance|مدرس|طلاب|حضور|مطبوع|رياده/.test(s))tell('#ventures',choose('أحمد أسّس TMC لإدارة شغل المدرسين، وبيطوّر Matboo3 لخدمات الطباعة، وده لسه في مرحلة ما قبل الإطلاق.','Ahmed founded TMC for two teaching operations serving about 5,500–6,000 students. Matboo3, his printing marketplace, is in development.'),choose('ريادة الأعمال','ventures')),jumpTo('#project/tmc','TMC')
  else if(/ieee|icpc|mentor|workshop|قياد|تدريس|ورش/.test(s))tell('#experience',choose('أحمد بيقدم ورش أمن سيبراني في IEEE BUA، وكان Webmaster هناك وMentor في ICPC BUA.','Ahmed teaches cybersecurity workshops at IEEE BUA. He also served as webmaster and mentored students at ICPC BUA.'),choose('الخبرات','experience'))
  else if(/price|cost|\brate\b|budget|سعر|تكلف|بكام|اسعار|فلوس|مده/.test(s))tell(17,choose('مفيش تسعير أو مدة ثابتة في البورتفوليو. ابعت تفاصيل المطلوب لأحمد بالإيميل أو على لينكدإن.','The portfolio has no fixed rates or delivery times. Share your scope with Ahmed by email or on LinkedIn.'),choose('التواصل','contact'))
@@ -287,8 +318,8 @@ function answer(q){
  else if(/service|offer|build|business|automat|خدم|شرك|اعمل مشروع|ابدا|سيستم|اتمت/.test(s))tell(16,choose('أحمد بيقدم أنظمة مخصصة، أتمتة وذكاء اصطناعي، تقييم أمان تطبيقات الويب ولوحات متابعة للأجهزة.','Ahmed offers custom software, AI automation, web application security assessments and IoT dashboards.'),choose('الخدمات','services'))
  else if(/training|diploma|certificat|تدريب|دبلوم|شهاد/.test(s))tell(24,choose('أحمد اتدرّب في Security Meter Academy لأكتر من ٨٠ ساعة، ودرس تطوير الباك إند في Route وتعلم الآلة في مبادرة EME التابعة لـITIDA.','Ahmed completed 80+ hours of practical training with Security Meter Academy, a backend diploma at Route Academy and machine learning training with EME at ITIDA.'),choose('التدريبات','training'))
  else if(/skills|مهار/.test(s))tell(25,choose('مهارات أحمد تشمل الذكاء الاصطناعي والبرمجة الخلفية وأمن التطبيقات وإنترنت الأشياء. هتلاقي مثال لكل مجال.','Ahmed works with AI agents, retrieval, backend systems, security, vision and IoT. Each skill links to a relevant example.'),choose('المهارات','skills'))
- else if(/experience|internship|خبر/.test(s))tell(4,choose('أحمد أسّس TMC واتدرّب في Huma-volve وSecurity Meter Academy. تقدر تشوف تفاصيل الخبرة والأدوات في قسم الخبرات.','Ahmed completed internships at Huma-volve and Security Meter Academy. He teaches cybersecurity workshops at IEEE BUA and mentored students at ICPC BUA.'),choose('الخبرات','experience'))
- else if(/about|who|profile|education|احمد|مين|جامع|دراس/.test(s))tell(3,choose('أحمد الجيار مهندس برمجيات ومطوّر ذكاء اصطناعي ومختبر اختراق. بيدرس الذكاء الاصطناعي وإدارة البيانات في جامعة بدر بأسيوط، وأسّس TMC.','Ahmed El-Giar is a software engineer, AI developer, penetration tester and founder of TMC. He studies AI and Data Management at Badr University in Assiut.'),choose('الملف الشخصي','profile'))
+ else if(/experience|internship|خبر/.test(s))tell(4,choose('أحمد مهندس برمجيات في MLOps MENA ومؤسس TMC. اتدرّب في Huma-volve وSecurity Meter Academy.','Ahmed is a Software Engineer at MLOps MENA and founded TMC. He completed internships at Huma-volve and Security Meter Academy.'),choose('الخبرات','experience'))
+ else if(/about|who|profile|education|احمد|مين|جامع|دراس/.test(s))tell(3,choose('أحمد الجيار مهندس برمجيات في MLOps MENA ومطوّر ذكاء اصطناعي ومختبر اختراق. بيدرس الذكاء الاصطناعي وإدارة البيانات في جامعة بدر بأسيوط، وأسّس TMC.','Ahmed El-Giar is a software engineer at MLOps MENA, AI developer, penetration tester and founder of TMC. He studies AI and Data Management at Badr University in Assiut.'),choose('الملف الشخصي','profile'))
  else if(/project|index|work|book|مشاريع|مشروع|فهرس|شغل|اعمال/.test(s))tell(1,choose('هتلاقي التمن مشاريع في معرض المشاريع. اختار اسم المشروع لفتح تفاصيله.','Browse eight projects and filter by field in the project gallery.'),choose('المشاريع','projects'))
  else {say(choose('مش لاقي إجابة واضحة في البورتفوليو. جرّب اسم مشروع أو اسأل عن الخدمات أو التواصل.','I couldn’t match that to this portfolio. Try a project name, services or contact details.'));jumpTo(1,choose('المشاريع','projects'))}
 }

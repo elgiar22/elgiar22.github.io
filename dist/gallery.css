@@ -15,7 +15,8 @@ nav{font-size:clamp(16px,1.25vw,22px);gap:2.4vw}
 #works article{display:flex;flex-direction:column}
 .piece{display:flex;flex:1;flex-direction:column}
 .artwork{aspect-ratio:1.54;overflow:hidden;position:relative;border-radius:15px;box-shadow:0 10px 32px #010b271c;background:#061235}
-.artwork>div{position:absolute;inset:-1.8% -.8%;background-image:url(gallery.webp);background-size:300% 300%;transition:transform .56s cubic-bezier(.22,.64,.23,1)}
+.artwork>div{position:absolute;inset:-1.8% -.8%;background-size:300% 300%;transition:transform .56s cubic-bezier(.22,.64,.23,1)}
+.art-ready .artwork>div{background-image:url(gallery.webp)}
 .artwork:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #fff2}
 .piece:hover .artwork>div,.piece:focus-visible .artwork>div{transform:scale(1.055)}
 .medium,time,.timeline span,.skills strong{color:var(--hint);font-size:clamp(14px,1.1vw,18px);display:block}
@@ -150,7 +151,7 @@ header{padding-block:2svh 3svh}
 #face{top:31%}
 }
 @media(max-height:560px) and (orientation:landscape){
-.byline span{display:none}
+.byline span{display:block;font-size:13px;margin-top:3px}
 .intro .pitch{max-width:30vw;font-size:13px;margin:10px 0}
 .intro .socials a{font-size:13px;padding:.5em 1em}
 }
